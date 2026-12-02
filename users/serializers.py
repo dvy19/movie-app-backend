@@ -20,7 +20,11 @@ class RegisterSerializer(serializers.ModelSerializer):
             role     = validated_data["role"],
         )
         return user
-    
+
+
+class VerifyOTPSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    otp = serializers.CharField(max_length=6, min_length=6)
 
 class LoginSerializer(serializers.Serializer):
 

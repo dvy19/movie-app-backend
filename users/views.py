@@ -7,8 +7,12 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 import traceback
 from .models  import Survey, PasswordResetOTP
-from .serializers import LoginSerializer, RegisterSerializer , UserDetailsSerializer, SurveySerializer , UserSurveyResponseSerializer
+from .serializers import LoginSerializer, RegisterSerializer , UserDetailsSerializer, SurveySerializer , UserSurveyResponseSerializer, VerifyOTPSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
+
+from django.contrib.auth.hashers import check_password
+from django.utils import timezone
+from datetime import timedelta
 
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -388,5 +392,65 @@ def forgot_password(request):
 
     return Response(
         {"message": "OTP sent successfully"},
+        status=status.HTTP_200_OK
+    )
+
+
+@api_view(['POST'])
+def verify_reset_otp(request):
+
+    serializer = VerifyOTPSerializer(data=request.data)
+
+    if not serializer.is_valid():
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    email = serializer.validated_data['email']
+    otp = serializer.validated_data['otp']
+
+    try:
+        user = User.objects.get(email=email)
+        otp_obj = PasswordResetOTP.objects.get(user=user)
+    except (User.DoesNotExist, PasswordResetOTP.DoesNotExist):
+        return Response(
+            {"error": "Invalid OTP request"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # Check expiry
+    if timezone.now() - otp_obj.created_at > timedelta(minutes=5):
+        otp_obj.delete()
+
+        return Response(
+            {"error": "OTP expired"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # Limit attempts
+    if otp_obj.attempts >= 5:
+        otp_obj.delete()
+
+        return Response(
+            {"error": "Maximum attempts exceeded"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # Verify OTP
+    if not check_password(otp, otp_obj.otp):
+        otp_obj.attempts += 1
+        otp_obj.save(update_fields=['attempts'])
+
+        return Response(
+            {"error": "Invalid OTP"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    otp_obj.is_verified = True
+    otp_obj.save(update_fields=['is_verified'])
+
+    return Response(
+        {"message": "OTP verified successfully"},
         status=status.HTTP_200_OK
     )
