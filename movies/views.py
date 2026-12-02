@@ -267,26 +267,35 @@ class MovieView(APIView):
 
         permission_classes = [AllowAny]
 
-        if id is not None:
-
-            post = get_object_or_404(MoviePost, id=id)
-        
-            serializer = MoviePostSerializer(post)
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        else:
-            category = request.query_params.get('category')
+        try:
+            if id is not None:
             
-            posts = MoviePost.objects.select_related("user").all()
+                        post = get_object_or_404(MoviePost, id=id)
+                    
+                        serializer = MoviePostSerializer(post)
+                        return Response(serializer.data, status=status.HTTP_200_OK)
+            else:
+                        category = request.query_params.get('category')
+                        
+                        posts = MoviePost.objects.select_related("user").all()
+                        
+                        if category:
+                            posts = posts.filter(category__iexact=category)
+                        
+                        posts = posts.order_by('-id')
+                        serializer = MoviePostSerializer(posts, many=True)
+                        return Response(
+                            {"data": serializer.data}, 
+                            status=status.HTTP_200_OK
+                            )
+           
             
-            if category:
-                posts = posts.filter(category__iexact=category)
-            
-            posts = posts.order_by('-id')
-            serializer = MoviePostSerializer(posts, many=True)
-            return Response(
-                {"data": serializer.data}, 
-                status=status.HTTP_200_OK
-                )
+        except Exception as e:
+                        print("ERROR:", repr(e))
+                        return Response(
+                            {"error": str(e)},
+                            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                        )
 
 class MyPostsView(APIView):
     #permission_classes = [IsAuthenticated]
