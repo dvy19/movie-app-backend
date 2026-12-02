@@ -13,6 +13,7 @@ class PostAuthorSerializer(serializers.ModelSerializer):
         fields = ["id", "email"]  # Add "username" or "name" if your CustomUser has it
         read_only_fields = fields
 
+
 class MoviePostSerializer(serializers.ModelSerializer):
     user = PostAuthorSerializer(read_only=True)
     likes_count = serializers.SerializerMethodField()
@@ -31,6 +32,7 @@ class MoviePostSerializer(serializers.ModelSerializer):
             "category",
             "likes_count",
             "comments_count",
+            'is_liked'
         ]
         read_only_fields = ["user"]
 
