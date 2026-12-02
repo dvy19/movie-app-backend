@@ -27,6 +27,7 @@ from django.contrib.auth import get_user_model
 
 User = get_user_model()
 
+from django.conf import settings
 
 import traceback
 
@@ -381,14 +382,20 @@ def forgot_password(request):
         otp=make_password(otp)
     )
 
-    # Send OTP
-    send_mail(
-        subject="Password Reset OTP",
-        message=f"Your OTP is {otp}. It expires in 5 minutes.",
-        from_email=None,
-        recipient_list=[user.email],
-        fail_silently=False
-    )
+    try:
+        send_mail(
+            subject="Password Reset OTP",
+            message=f"Your OTP is {otp}. It expires in 5 minutes.",
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user.email],
+            fail_silently=False
+        )
+    except Exception as e:
+        print("EMAIL ERROR:", str(e))
+        return Response(
+            {"error": "Failed to send OTP"},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
 
     return Response(
         {"message": "OTP sent successfully"},
