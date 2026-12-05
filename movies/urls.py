@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import PopularMoviesView, SearchMoviesView , MovieView, NotificationListView , MarkNotificationAsReadView  ,MyPostsView, MovieDetailView, FilteredMoviesView ,LikePostView
+from .views import PopularMoviesView, SearchMoviesView , MovieView, NotificationListView , MarkNotificationAsReadView  ,MyPostsView, MovieDetailView, RecentSearchesView, FilteredMoviesView ,LikePostView
 from . import views
 
 urlpatterns = [
@@ -30,7 +30,7 @@ urlpatterns = [
 
 
     
-    path('genres/<int:genre_id>/movies/e' , views.get_movies_by_genre, name=''),
+    #path('genres/<int:genre_id>/movies/e' , views.get_movies_by_genre, name=''),
 
     # GET /api/genres/27/search/?query=conjuring&page=1
     path(
@@ -38,6 +38,12 @@ urlpatterns = [
         views.get_movies_by_genre,
         name='genre-movies'
     ),
+
+    path(
+        "recent-searches/",
+        RecentSearchesView.as_view(),
+        name="recent-searches"
+    ),  
 
     path('filter-movies/' , FilteredMoviesView.as_view())
 

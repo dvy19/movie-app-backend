@@ -13,6 +13,8 @@ from .models import MoviePost
 
 from .tmdb_service import get_movies
 
+from .redis_client import redis_client
+
 import requests
 
 from rest_framework import status
@@ -211,10 +213,16 @@ class MovieDetailView(APIView):
 ]
 '''
 
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework import status
+
+from .redis_client import redis_client
+
 
 class SearchMoviesView(APIView):
     permission_classes = [AllowAny]
-
 
     def get(self, request):
 
@@ -232,6 +240,25 @@ class SearchMoviesView(APIView):
                 "page": request.query_params.get("page", 1)
             })
 
+            # Save searches only for authenticated users
+            if request.user.is_authenticated:
+
+                key = f"recent_searches:{request.user.id}"
+
+                query = query.strip()
+
+                # Remove previous occurrence
+                redis_client.lrem(key, 0, query)
+
+                # Add latest search
+                redis_client.lpush(key, query)
+
+                # Keep only latest 10
+                redis_client.ltrim(key, 0, 9)
+
+                # Expire after 30 days
+                redis_client.expire(key, 60 * 60 * 24 * 30)
+
             return Response(data)
 
         except Exception as e:
@@ -240,7 +267,28 @@ class SearchMoviesView(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
+class RecentSearchesView(APIView):
+    permission_classes = [IsAuthenticated]
 
+    def get(self, request):
+
+        key = f"recent_searches:{request.user.id}"
+
+        searches = redis_client.lrange(key, 0, 9)
+
+        return Response({
+            "recent_searches": searches
+        })
+
+    def delete(self, request):
+
+        key = f"recent_searches:{request.user.id}"
+
+        redis_client.delete(key)
+
+        return Response({
+            "message": "Recent searches cleared"
+        })
 
 class MovieView(APIView):
 
