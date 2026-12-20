@@ -8,8 +8,9 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 
 from .serializers import MoviePostSerializer
-from .models import MoviePost
+from .models import MoviePost, MovieReviews
 
+from django.db.models import Avg, Count
 
 from .tmdb_service import get_movies
 
@@ -22,7 +23,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.shortcuts import get_object_or_404
 from .models import MoviePost, Notification , Like
-from .serializers import MoviePostSerializer, NotificationSerializer
+from .serializers import MoviePostSerializer, NotificationSerializer, MovieReviewSerializer
 
 
 import requests
@@ -435,6 +436,7 @@ class FilteredMoviesView(APIView):
 
 class LikePostView(APIView):
 
+
     def post(self, request, post_id):
 
         post = get_object_or_404(MoviePost, id=post_id)
@@ -456,3 +458,98 @@ class LikePostView(APIView):
             "is_liked": True,
             "likes_count": post.likes.count()
         })
+
+
+class MovieReviewView(APIView):
+
+    def post(self, request):
+
+        serializer = MovieReviewSerializer(data=request.data)
+
+        if serializer.is_valid():
+            data = serializer.save(user=request.user)
+
+            return Response(
+                {
+                    "message": "Review submitted successfully",
+                    "data": serializer.data
+                },
+                status=status.HTTP_201_CREATED
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    def get(self, request):
+
+        movie_ratings = (
+            MovieReviews.objects
+            .values('tmdb_movie_id')
+            .annotate(
+                average_rating=Avg('rating'),
+                total_reviews=Count('id')
+            )
+        )
+
+        result = []
+
+        for item in movie_ratings:
+
+            movie_id = item['tmdb_movie_id']
+
+            try:
+                url = f"https://api.themoviedb.org/3/movie/{movie_id}"
+
+                response = requests.get(
+                    url,
+                    headers={
+                        "Authorization": f"Bearer {settings.TMDB_ACCESS_TOKEN}"
+                    },
+                    timeout=10
+                )
+
+                response.raise_for_status()
+
+                movie_details = response.json()
+
+                result.append({
+                    "tmdb_movie_id": movie_id,
+                    "movie_details": movie_details,
+                    "average_rating": round(item['average_rating'], 1),
+                    "total_reviews": item['total_reviews']
+                })
+
+            except requests.RequestException:
+                continue
+
+        return Response(result, status=status.HTTP_200_OK)
+
+
+''' Example response
+[
+    {
+        "tmdb_movie_id": 27205,
+        "movie_details": {
+            "title": "Inception",
+            "poster_path": "/poster.jpg",
+            "overview": "A mind-bending thriller..."
+        },
+        "average_rating": 8.7,
+        "total_reviews": 120
+    },
+    {
+        "tmdb_movie_id": 157336,
+        "movie_details": {
+            "title": "Interstellar",
+            "poster_path": "/poster2.jpg",
+            "overview": "A journey beyond..."
+        },
+        "average_rating": 9.2,
+        "total_reviews": 95
+    }
+]
+'''  
+
+          

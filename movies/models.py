@@ -99,7 +99,27 @@ total_comments = post.comments.count()
 '''
 
 
+class MovieReviews(models.Model):
 
+    user=models.ForeignKey("users.CustomUser" , on_delete=models.CASCADE , related_name="movie_reviews")
+
+    tmdb_movie_id = models.PositiveIntegerField()
+
+    rating = models.PositiveSmallIntegerField()
+
+    review = models.TextField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("user", "tmdb_movie_id")
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.user} - {self.tmdb_movie_id}"
+
+    
 
 
 

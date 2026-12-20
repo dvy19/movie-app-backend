@@ -2,7 +2,7 @@ from rest_framework import serializers
 from .models import MoviePost
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from .models import MoviePost, Notification
+from .models import MoviePost, Notification, MovieReviews
 
 User = get_user_model()
 
@@ -57,3 +57,19 @@ class NotificationSerializer(serializers.ModelSerializer):
         model = Notification
         fields = ['id', 'sender_username', 'post', 'message', 'is_read', 'created_at']
         read_only_fields = ['id', 'recipient', 'sender', 'post', 'message', 'created_at']
+
+class MovieReviewSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = MovieReviews
+        fields = [
+            'id',
+            'rating',
+            'review',
+            'tmdb_movie_id',
+            'created_at',
+            'updated_at',
+            'user'
+        ]
+
+        read_only_fields = ['user', 'created_at', 'updated_at']
