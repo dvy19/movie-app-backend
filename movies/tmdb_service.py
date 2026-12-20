@@ -11,14 +11,25 @@ HEADERS = {
 
 def get_movies(endpoint, params=None):
 
-    response = requests.get(
-        f"{BASE_URL}/{endpoint}",
-        headers=HEADERS,
-        params=params,
-        timeout=15,
-        verify=False
-    )
+    try:
+        response = requests.get(
+            f"{BASE_URL}/{endpoint}",
+            headers=HEADERS,
+            params=params,
+            timeout=30
+        )
 
-    response.raise_for_status()
+        print("TMDB STATUS:", response.status_code)
+        print("TMDB RESPONSE:", response.text[:500])
 
-    return response.json()
+        response.raise_for_status()
+
+        return response.json()
+
+    except requests.exceptions.SSLError as e:
+        print("TMDB SSL ERROR:", repr(e))
+        raise
+
+    except requests.exceptions.RequestException as e:
+        print("TMDB REQUEST ERROR:", repr(e))
+        raise

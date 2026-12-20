@@ -225,7 +225,20 @@ from .redis_client import redis_client
 class SearchMoviesView(APIView):
     permission_classes = [AllowAny]
 
+    def initial(self, request, *args, **kwargs):
+        print("INITIAL CALLED")
+        return super().initial(request, *args, **kwargs)
+
     def get(self, request):
+        print("GET METHOD CALLED")
+        return Response({"message": "View reached"})
+
+    print("request received")
+
+    def get(self, request):
+
+        print("REQUEST RECEIVED")
+        print("Query params:", request.query_params)
 
         query = request.query_params.get("query")
 

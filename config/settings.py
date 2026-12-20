@@ -63,7 +63,7 @@ CELERY_ENABLE_UTC = True
 
 ALLOWED_HOSTS = os.getenv(
     "ALLOWED_HOSTS",
-    "127.0.0.1,localhost,movie-app-backend-zvyr.onrender.com"
+    "127.0.0.1,localhost,movie-app-backend-zvyr.onrender.com ,movie-app-backend-nleu.onrender.com"
 ).split(",")
 
 
