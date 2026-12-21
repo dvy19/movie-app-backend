@@ -3,7 +3,7 @@ from .views import GroupView
 from . import views
 
 urlpatterns = [
-    
-    path('create-view/', GroupView.as_view()),
+
+    path('create-group/', GroupView.as_view()),
 
 ]
