@@ -308,7 +308,7 @@ class MovieView(APIView):
             post = serializer.save(user=request.user)
 
             # Trigger background categorization
-            categorize_post_task.delay(post.id)
+            # categorize_post_task.delay(post.id)
 
             return Response(
                 {
@@ -510,6 +510,7 @@ class MovieReviewView(APIView):
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+        
     def get(self, request):
 
         movie_ratings = (
