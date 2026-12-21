@@ -225,13 +225,7 @@ from .redis_client import redis_client
 class SearchMoviesView(APIView):
     permission_classes = [AllowAny]
 
-    def initial(self, request, *args, **kwargs):
-        print("INITIAL CALLED")
-        return super().initial(request, *args, **kwargs)
-
-    def get(self, request):
-        print("GET METHOD CALLED")
-        return Response({"message": "View reached"})
+    
 
     print("request received")
 
@@ -477,18 +471,28 @@ class MovieReviewView(APIView):
 
     def post(self, request):
 
+        print("Request data:", request.data)
+        print("Authenticated user:", request.user)
+
         serializer = MovieReviewSerializer(data=request.data)
 
         if serializer.is_valid():
-            data = serializer.save(user=request.user)
+                print("Serializer valid")
 
-            return Response(
-                {
-                    "message": "Review submitted successfully",
-                    "data": serializer.data
-                },
-                status=status.HTTP_201_CREATED
-            )
+                serializer.save(user=request.user)
+
+                print("Review saved")
+
+
+                return Response(
+                        {
+                            "message": "Review submitted successfully",
+                            "data": serializer.data
+                        },
+                        status=status.HTTP_201_CREATED
+                )
+        
+        print("Serializer errors:", serializer.errors)
 
         return Response(
             serializer.errors,
