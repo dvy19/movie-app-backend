@@ -63,7 +63,7 @@ class UserDetailsSerializer(serializers.ModelSerializer):
 
 
 class SurveyQuestionSerializer(serializers.ModelSerializer):
-    
+
     class Meta:
         model = SurveyQuestion
         fields = ['id', 'question_text', 'choice_1', 'choice_2', 'choice_3', 'choice_4', 'order']
@@ -88,9 +88,21 @@ class SurveySerializer(serializers.ModelSerializer):
     class Meta:
         model = Survey
         fields = [
-            'id', 'title', 'movie', 'rating', 'movie_image',
-            'description', 'start_date', 'end_date', 'status',
-            'created_by', 'created_at', 'survey_questions'
+            'id',
+            'title',
+            'movie',
+            'tmdb_movie_id',
+            'movieOverview',
+            'release_date',
+            'poster_path',
+            'backdrop_path',
+            'surveyDescription',
+            'start_date',
+            'end_date',
+            'status',
+            'created_by',
+            'created_at',
+            'survey_questions'
         ]
         read_only_fields = ['id', 'created_by', 'created_at']
 
