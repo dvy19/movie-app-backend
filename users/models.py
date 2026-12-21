@@ -89,6 +89,9 @@ class Survey(models.Model):
     movieOverview = models.TextField(blank=True)
     release_date = models.DateField(null=True, blank=True)
 
+    start_date = models.DateTimeField(blank=True , null=True)
+    end_date = models.DateTimeField(blank=True , null=True)
+
     poster_path = models.CharField(max_length=255, blank=True)
     backdrop_path = models.CharField(max_length=255, blank=True)
 
