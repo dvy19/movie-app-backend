@@ -111,6 +111,14 @@ class Survey(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
 
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_surveys'
+    )
+
     def __str__(self):
         return f"{self.movie} Survey ({self.status})"
 
