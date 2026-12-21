@@ -1,0 +1,51 @@
+a survey has 3 status - published, draft, closed
+
+the flow is that - admin search for the movie using tmdb movie search endpoint in the dashboard
+selects the moviegets details
+uploads the required details as per the model
+
+the survey question model is designed to get each question in only MCQ now
+for e.g.
+did you enjoy the ending - yes, no, mid , average
+rate the interval scene  - 10 , 7-9, 4-7 , worse
+
+we have two serializer - SurveyQuestion and SurveySerializer
+
+in the SurveySerializer the SurveyQuestion serializer is mentioned to return the questions as nested structure
+many=true means list of all questions or all 4 at once
+
+{
+    "title": "Inception Movie Survey",
+    "movie": "Inception",
+    "survey_questions": [
+        {
+            "question_text": "Did you enjoy the ending?",
+            "choice_1": "Yes",
+            "choice_2": "No",
+            "choice_3": "Maybe",
+            "choice_4": "Not sure",
+            "order": 1
+        }
+    ]
+}
+
+custom validation on start date, end date and orders
+
+Prevents two questions from having the same display order.
+For example, [1, 2, 2, 4] is rejected.
+
+transaction.atomic ensures that the survey and its questions are saved as one database transaction
+if question creation fails, the survey creation is rolled back too
+
+automatically assign created_by as logged in user
+
+if 'created_by' not in validated_data and request and request.user.is_authenticated:
+    validated_data['created_by'] = request.user
+
+same as if we mention this in views as serializer.save(created_by = request.user)
+
+survey = Survey.objects.create(**validated_data)
+
+creates parent survey record
+
+use of bulk_create()

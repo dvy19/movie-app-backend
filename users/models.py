@@ -73,32 +73,32 @@ class UserDetails(models.Model):
     def __str__(self):
         return self.name
 
- 
 class Survey(models.Model):
+
     STATUS_CHOICES = [
         ('draft', 'Draft'),
         ('published', 'Published'),
         ('closed', 'Closed'),
     ]
 
-    title = models.CharField(max_length=100, default="Movie Survey") # Good to have a survey title
-    movie = models.CharField(max_length=100)  # Increased length for longer movie titles
-    
-    # Rating out of 5 or 10, adding validators is recommended
+    title = models.CharField(max_length=255, default="Movie Survey")
+
+    # TMDB movie details
+    tmdb_movie_id = models.PositiveIntegerField(unique=True)
+    movie = models.CharField(max_length=255)
+    movieOverview = models.TextField(blank=True)
+    release_date = models.DateField(null=True, blank=True)
+
+    poster_path = models.CharField(max_length=255, blank=True)
+    backdrop_path = models.CharField(max_length=255, blank=True)
+
+    # Survey details
     rating = models.IntegerField(
         default=0,
         validators=[MinValueValidator(0), MaxValueValidator(10)]
     )
-    
-    movie_image = models.ImageField(
-        upload_to='survey_movies/',
-        blank=True,
-        null=True
-    )
-    description = models.TextField(max_length=500) # TextField or larger char length for descriptions
 
-    start_date = models.DateTimeField()
-    end_date = models.DateTimeField()
+    surveyDescription = models.TextField(max_length=500 , default="")
 
     status = models.CharField(
         max_length=20,
@@ -106,13 +106,7 @@ class Survey(models.Model):
         default='draft'
     )
 
-    created_by = models.ForeignKey(
-        'users.CustomUser',  
-        on_delete=models.CASCADE,
-        related_name='created_surveys'
-    )
-
-    created_at = models.DateField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.movie} Survey ({self.status})"

@@ -63,6 +63,7 @@ class UserDetailsSerializer(serializers.ModelSerializer):
 
 
 class SurveyQuestionSerializer(serializers.ModelSerializer):
+    
     class Meta:
         model = SurveyQuestion
         fields = ['id', 'question_text', 'choice_1', 'choice_2', 'choice_3', 'choice_4', 'order']
