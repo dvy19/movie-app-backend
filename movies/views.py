@@ -510,7 +510,6 @@ class MovieReviewView(APIView):
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
-
     def get(self, request):
 
         movie_ratings = (
@@ -543,17 +542,33 @@ class MovieReviewView(APIView):
 
                 movie_details = response.json()
 
+                # Fetch actual reviews for this movie
+                reviews = MovieReviews.objects.filter(
+                    tmdb_movie_id=movie_id
+                ).select_related('user')
+
+                review_data = []
+
+                for review in reviews:
+                    review_data.append({
+                        "user": review.user.username,
+                        "rating": review.rating,
+                        "review": review.review,
+                        "created_at": review.created_at
+                    })
+
                 result.append({
                     "tmdb_movie_id": movie_id,
                     "movie_details": movie_details,
                     "average_rating": round(item['average_rating'], 1),
-                    "total_reviews": item['total_reviews']
+                    "total_reviews": item['total_reviews'],
+                    "reviews": review_data
                 })
 
-            except requests.RequestException:
-                continue
+            except requests.RequestException as e:
+                print(f"TMDB error for movie {movie_id}: {e}")
 
-        return Response(result, status=status.HTTP_200_OK)
+
 
 
 ''' Example response
