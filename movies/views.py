@@ -470,34 +470,46 @@ class LikePostView(APIView):
 class MovieReviewView(APIView):
 
     def post(self, request):
+        try:
+            print("Request data:", request.data, flush=True)
+            print("Authenticated user:", request.user, flush=True)
 
-        print("Request data:", request.data)
-        print("Authenticated user:", request.user)
+            serializer = MovieReviewSerializer(data=request.data)
 
-        serializer = MovieReviewSerializer(data=request.data)
+            if serializer.is_valid():
+                print("Serializer valid", flush=True)
 
-        if serializer.is_valid():
-                print("Serializer valid")
+                review = serializer.save(user=request.user)
 
-                serializer.save(user=request.user)
-
-                print("Review saved")
-
+                print("Review saved:", review, flush=True)
 
                 return Response(
-                        {
-                            "message": "Review submitted successfully",
-                            "data": serializer.data
-                        },
-                        status=status.HTTP_201_CREATED
+                    {
+                        "message": "Review submitted successfully",
+                        "data": serializer.data
+                    },
+                    status=status.HTTP_201_CREATED
                 )
-        
-        print("Serializer errors:", serializer.errors)
 
-        return Response(
-            serializer.errors,
-            status=status.HTTP_400_BAD_REQUEST
-        )
+            print("Serializer errors:", serializer.errors, flush=True)
+
+            return Response(
+                serializer.errors,
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        except Exception as e:
+            import traceback
+
+            print("MOVIE REVIEW ERROR:", str(e), flush=True)
+            traceback.print_exc()
+
+            return Response(
+                {
+                    "error": str(e)
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
     def get(self, request):
 
