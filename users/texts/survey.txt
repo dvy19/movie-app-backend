@@ -49,3 +49,14 @@ survey = Survey.objects.create(**validated_data)
 creates parent survey record
 
 use of bulk_create()
+
+
+next is survey response submitted by the user
+it contains user id 
+Connects the response to the particular survey question being answered.
+
+Multiple users can answer the same question.
+
+selcted_choice contains the actual text.
+like excellent, worse etc.
+later we count how many used found interval worse, mid etc.

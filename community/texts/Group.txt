@@ -1,0 +1,18 @@
+group creating
+a user can create the group and be the admin
+using name, description and icon. 
+a public slug is generated to let others join.
+
+save() function overrides Django's default model save method to automatically generate a unique slug before saving a Group object.
+
+Why override save()?
+Suppose two users create groups with the same name:
+- Movie Lovers Club
+- Movie Lovers Club
+Their generated slugs will be different because of the random suffix.
+
+This helps create unique, URL-friendly group identifiers.
+
+Example URL:
+
+example.com/groups/movie-lovers-club-a3f91c

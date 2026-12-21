@@ -55,8 +55,6 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
 
 class UserDetails(models.Model):
 
-   
-
     # with ForeignKey a user can have multiple records, hence not used
     user=models.OneToOneField(CustomUser , on_delete=models.CASCADE , related_name="details")
 
@@ -150,23 +148,24 @@ class SurveyQuestion(models.Model):
 
 
 class UserSurveyResponse(models.Model):
-    
-
     user = models.ForeignKey(
         'users.CustomUser',
         on_delete=models.CASCADE,
         related_name='survey_responses'
     )
+
     question = models.ForeignKey(
         SurveyQuestion,
         on_delete=models.CASCADE,
         related_name='responses'
     )
+
     selected_choice = models.CharField(
         max_length=100,
         blank=True,
         null=True
     )
+
     has_attended = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -185,12 +184,7 @@ class UserSurveyResponse(models.Model):
         status = "Attended" if self.has_attended else "Not Attended"
         return f"{self.user} - {self.question} ({status})"
 
-    @property
-    def selected_choice_text(self):
-        """Returns the actual choice text from SurveyQuestion if selected."""
-        if not self.selected_choice:
-            return None
-        return getattr(self.question, self.selected_choice, None)
+    
 
 
 class PasswordResetOTP(models.Model):

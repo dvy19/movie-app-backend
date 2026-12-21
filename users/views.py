@@ -265,10 +265,6 @@ class SubmitSurveyResponsesView(APIView):
     def post(self, request):
 
         try:
-            print("[DEBUG 1] Request User:", request.user)
-            print("[DEBUG 2] Is Authenticated:", request.user.is_authenticated)
-                   
-            print("[DEBUG 4] Request Data:", request.data)
                    
             serializer = UserSurveyResponseSerializer(
                        data=request.data,
@@ -276,10 +272,9 @@ class SubmitSurveyResponsesView(APIView):
                        context={"request": request},
                    )
            
-                    # 4. Validate serializer
-            is_valid = serializer.is_valid()
+            # 4. Validate serializer
+            # is_valid = serializer.is_valid()
                    
-            print("[DEBUG 6] Is Serializer Valid:", is_valid)
             serializer.is_valid(raise_exception=True)
             serializer.save()  # Calls create() once for each of the 4 items
             return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -303,10 +298,10 @@ class SubmitSurveyResponsesView(APIView):
 ''' sample post json
 
 [
-  { "question": 1, "selected_choice": "choice_1", "has_attended": true },
-  { "question": 2, "selected_choice": "choice_3", "has_attended": true },
-  { "question": 3, "selected_choice": "choice_2", "has_attended": true },
-  { "question": 4, "selected_choice": null, "has_attended": false }
+  { "question": 1, "selected_choice": "excellent", "has_attended": true },
+  { "question": 2, "selected_choice": "10", "has_attended": true },
+  { "question": 3, "selected_choice": "mid", "has_attended": true },
+  { "question": 4, "selected_choice": worse, "has_attended": false }
 ]
 
 

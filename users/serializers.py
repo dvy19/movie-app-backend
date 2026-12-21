@@ -165,3 +165,23 @@ class UserSurveyResponseSerializer(serializers.ModelSerializer):
         # Grab the logged-in user instead of expecting it in the JSON body
         user = self.context["request"].user
         return UserSurveyResponse.objects.create(user=user, **validated_data)
+
+    # validate that the choice contains the actual text belongs tp the question.
+    def validate(self, attrs):
+        question = attrs.get('question')
+        selected_choice = attrs.get('selected_choice')
+
+        if selected_choice:
+            valid_choices = [
+                question.choice_1,
+                question.choice_2,
+                question.choice_3,
+                question.choice_4
+            ]
+
+            if selected_choice not in valid_choices:
+                raise serializers.ValidationError({
+                    "selected_choice": "Invalid choice for this question."
+                })
+
+        return attrs

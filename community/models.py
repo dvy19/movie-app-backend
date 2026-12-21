@@ -6,20 +6,23 @@ from django.utils import timezone
 
 
 class Group(models.Model):
+
     owner = models.ForeignKey(
         "users.CustomUser", 
         related_name='owned_groups',
         on_delete=models.CASCADE
     )
+
     name = models.CharField(max_length=50)
+
     description = models.CharField(max_length=255, blank=True, null=True)
+
     icon = models.ImageField(
         upload_to='group_icons/',
         blank=True,
         null=True
     )
     
-    # A permanent slug can still be useful for the group's main URL profile (e.g., /groups/movie-buffs-xyz/)
     slug = models.SlugField(max_length=100, unique=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
