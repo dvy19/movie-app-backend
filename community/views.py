@@ -6,7 +6,7 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 
-from .serializers import GroupSerializer
+from .serializers import GroupSerializer, GroupMemberSerializer
 from .models import Group, GroupMember
 
 # Create your views here.
@@ -45,3 +45,76 @@ class GroupView(APIView):
         serializer = GroupSerializer(groups, many=True)
 
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class JoinGroupView(APIView):
+
+    #permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+
+        group_id = request.data.get('group_id')
+
+        try:
+            group = Group.objects.get(id=group_id)
+        except Group.DoesNotExist:
+            return Response(
+                {"error": "Group not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        membership = GroupMember.objects.filter(
+            user=request.user,
+            group=group
+        ).first()
+
+        # .first() returns the first matching database object 
+
+        if membership:
+            created=False
+        else:
+            membership=GroupMember.objects.create(
+                user=request.user,
+                grou=group
+            )
+            created=True
+
+        '''
+        membership, created = GroupMember.objects.get_or_create(
+            user=request.user,
+            group=group
+        )
+        '''
+
+        if not created:
+            return Response(
+                {"message": "You are already a member of this group"},
+                status=status.HTTP_200_OK
+            )
+
+        serializer = GroupMemberSerializer(membership)
+
+        return Response(
+            {
+                "message": "Successfully joined the group",
+                "data": serializer.data
+            },
+            status=status.HTTP_201_CREATED
+        )
+
+class MyGroupsView(APIView):
+
+    # permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        groups = Group.objects.filter(
+            memberships__user=request.user
+        ).order_by('-created_at')
+
+        serializer = GroupSerializer(groups, many=True)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )

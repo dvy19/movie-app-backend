@@ -1,5 +1,5 @@
 
-from .models import Group
+from .models import Group,  GroupMember
 from rest_framework import serializers
 
 class GroupSerializer(serializers.ModelSerializer):
@@ -9,3 +9,9 @@ class GroupSerializer(serializers.ModelSerializer):
         fields=['owner' , 'icon' , 'name' , 'description' , 'slug' , 'created_at']
         read_only_fields=['owner' , 'slug' , 'created_at']
 
+class GroupMemberSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = GroupMember
+        fields = ['id', 'user', 'group', 'joined_at', 'is_admin']
+        read_only_fields = ['user', 'joined_at', 'is_admin']

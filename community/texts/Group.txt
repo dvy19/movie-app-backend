@@ -16,3 +16,8 @@ This helps create unique, URL-friendly group identifiers.
 Example URL:
 
 example.com/groups/movie-lovers-club-a3f91c
+
+a user can join a group by clicking the join button.
+in this, the group id is sended to the backend
+
+now, backend gets and create the membership object.

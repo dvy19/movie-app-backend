@@ -68,11 +68,13 @@ class GroupInvitation(models.Model):
 
 
 class GroupMember(models.Model):
+
     user = models.ForeignKey(
         "users.CustomUser", 
         related_name='group_memberships', 
         on_delete=models.CASCADE
     )
+    
     group = models.ForeignKey(
         Group, 
         related_name='memberships', 
