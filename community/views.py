@@ -34,10 +34,14 @@ class GroupView(APIView):
             )
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    def get(self,request):
+    def get(self, request):
+        search_query = request.query_params.get('search', '')
 
-        groups=Group.objects.all().order_by('-created_at')
+        groups = Group.objects.all().order_by('-created_at')
 
-        serializer=GroupSerializer(groups , many=True)
+        if search_query:
+            groups = groups.filter(name__icontains=search_query)
+
+        serializer = GroupSerializer(groups, many=True)
 
         return Response(serializer.data, status=status.HTTP_200_OK)
