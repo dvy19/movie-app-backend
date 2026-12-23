@@ -347,6 +347,7 @@ def test_email(request):
 
 
 @api_view(['POST'])
+@permission_classes([AllowAny])
 def forgot_password(request):
 
     email = request.data.get('email')
@@ -399,6 +400,7 @@ def forgot_password(request):
 
 
 @api_view(['POST'])
+@permission_classes([AllowAny])
 def verify_reset_otp(request):
 
     serializer = VerifyOTPSerializer(data=request.data)
@@ -460,6 +462,7 @@ def verify_reset_otp(request):
 
 
 @api_view(['POST'])
+@permission_classes([AllowAny])
 def reset_password(request):
 
     email = request.data.get('email')
