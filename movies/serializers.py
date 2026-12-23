@@ -4,14 +4,18 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from .models import MoviePost, Notification, MovieReviews
 
+from .models import CustomUser
+
 User = get_user_model()
 
-
 class PostAuthorSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(source="details.name", read_only=True)
+    profile = serializers.ImageField(source="details.profile", read_only=True)
+    city = serializers.CharField(source="details.city", read_only=True)
+
     class Meta:
-        model = User
-        fields = ["id", "email"]  # Add "username" or "name" if your CustomUser has it
-        read_only_fields = fields
+        model = CustomUser
+        fields = ["name", "profile", "city"]
 
 
 class MoviePostSerializer(serializers.ModelSerializer):

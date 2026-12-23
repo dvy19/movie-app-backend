@@ -379,6 +379,8 @@ def forgot_password(request):
     )
 
     try:
+        print("Starting SMTP email delivery")
+
         send_mail(
             subject="Password Reset OTP",
             message=f"Your OTP is {otp}. It expires in 5 minutes.",
@@ -386,12 +388,13 @@ def forgot_password(request):
             recipient_list=[user.email],
             fail_silently=False
         )
+
+       #  print("Email sent in:", time.time() - start, "seconds")
+
     except Exception as e:
-        print("EMAIL ERROR:", str(e))
-        return Response(
-            {"error": "Failed to send OTP"},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR
-        )
+        print("EMAIL ERROR:", repr(e))
+       #  print("Time elapsed:", time.time() - start)
+
 
     return Response(
         {"message": "OTP sent successfully"},
