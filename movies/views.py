@@ -279,14 +279,18 @@ class RecentSearchesView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        try:
+            key = f"recent_searches:{request.user.id}"
 
-        key = f"recent_searches:{request.user.id}"
+            searches = redis_client.lrange(key, 0, 9)
 
-        searches = redis_client.lrange(key, 0, 9)
+            return Response({
+                "recent_searches": searches
+            })
 
-        return Response({
-            "recent_searches": searches
-        })
+        except Exception as e:
+            print("Redis Error:", repr(e))
+            raise
 
     def delete(self, request):
 
