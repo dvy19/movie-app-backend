@@ -4,7 +4,6 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from .models import MoviePost, Notification, MovieReviews
 
-from .models import CustomUser
 
 User = get_user_model()
 
@@ -14,7 +13,7 @@ class PostAuthorSerializer(serializers.ModelSerializer):
     city = serializers.CharField(source="details.city", read_only=True)
 
     class Meta:
-        model = CustomUser
+        model = User
         fields = ["name", "profile", "city"]
 
 
