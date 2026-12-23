@@ -456,3 +456,52 @@ def verify_reset_otp(request):
         {"message": "OTP verified successfully"},
         status=status.HTTP_200_OK
     )
+
+
+
+@api_view(['POST'])
+def reset_password(request):
+
+    email = request.data.get('email')
+    new_password = request.data.get('new_password')
+    confirm_password = request.data.get('confirm_password')
+
+    if not email or not new_password or not confirm_password:
+        return Response(
+            {"error": "All fields are required"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    if new_password != confirm_password:
+        return Response(
+            {"error": "Passwords do not match"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    try:
+        user = User.objects.get(email=email)
+        otp_obj = PasswordResetOTP.objects.get(user=user)
+
+    except (User.DoesNotExist, PasswordResetOTP.DoesNotExist):
+        return Response(
+            {"error": "Invalid password reset request"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    if not otp_obj.is_verified:
+        return Response(
+            {"error": "OTP verification required"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # Update password
+    user.set_password(new_password)
+    user.save()
+
+    # Delete OTP after successful reset
+    otp_obj.delete()
+
+    return Response(
+        {"message": "Password reset successfully"},
+        status=status.HTTP_200_OK
+    )

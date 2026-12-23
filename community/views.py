@@ -108,6 +108,15 @@ class MyGroupsView(APIView):
 
     def get(self, request):
 
+        '''
+        Remember this syntax
+            related_name__field_name
+            - memberships → Reverse relationship name.
+            - user → Field inside the related model.
+            - __ → Django ORM lookup separator.
+            This is called a reverse relationship query in Django ORM.
+        '''
+
         groups = Group.objects.filter(
             memberships__user=request.user
         ).order_by('-created_at')

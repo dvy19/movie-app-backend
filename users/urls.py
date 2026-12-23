@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import  LoginView, RegisterView , UserDetailsView, health_check, getMyProfileDetails, SurveyCreateAPIView, SubmitSurveyResponsesView , delete_account, test_email, forgot_password, verify_reset_otp
+from .views import  LoginView, RegisterView , UserDetailsView, health_check, getMyProfileDetails, SurveyCreateAPIView, SubmitSurveyResponsesView , delete_account, test_email, forgot_password, verify_reset_otp, reset_password
 
 urlpatterns = [
 
@@ -29,6 +29,8 @@ urlpatterns = [
     path("forgot-password/" , forgot_password),
 
     path('verify-reset-otp/', verify_reset_otp, name='verify_reset_otp'),
+
+    path('reset-password/', reset_password, name='reset_password'),
 
     
 
