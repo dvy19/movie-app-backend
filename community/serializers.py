@@ -4,6 +4,8 @@ from rest_framework import serializers
 
 class GroupSerializer(serializers.ModelSerializer):
 
+    member_count = serializers.IntegerField(read_only=True)
+
     class Meta:
         model=Group
         fields=['owner' , 'icon' , 'name' , 'description' , 'slug' , 'created_at']
