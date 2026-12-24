@@ -260,6 +260,49 @@ class SurveyCreateAPIView(APIView):
         return Response({"data": serializer.data}, status=status.HTTP_200_OK)
 
 
+class UserAttendedSurveysView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        surveys = Survey.objects.filter(
+            survey_questions__responses__user=request.user
+        ).distinct().prefetch_related(
+            'survey_questions__responses'
+        )
+
+        data = []
+
+        for survey in surveys:
+
+            questions_data = []
+
+            for question in survey.survey_questions.all():
+
+                # Get this user's response to this question
+                response = question.responses.filter(
+                    user=request.user
+                ).first()
+
+                if response:
+                    questions_data.append({
+                        "question_id": question.id,
+                        "question_text": question.question_text,
+                        "selected_choice": response.selected_choice,
+                        "has_attended": response.has_attended
+                    })
+
+            data.append({
+                "survey_id": survey.id,
+                "title": survey.title,
+                "movie": survey.movie,
+                "poster_path": survey.poster_path,
+                "questions": questions_data
+            })
+
+        return Response(data)
+
 class SubmitSurveyResponsesView(APIView):
 
     def post(self, request):
