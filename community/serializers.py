@@ -8,8 +8,8 @@ class GroupSerializer(serializers.ModelSerializer):
 
     class Meta:
         model=Group
-        fields=['owner' , 'icon' , 'name' , 'description' , 'slug' , 'created_at']
-        read_only_fields=['owner' , 'slug' , 'created_at']
+        fields=['owner' , 'icon' , 'name' , 'description' , 'slug' , 'created_at' , 'member_count']
+        read_only_fields=['owner' , 'slug' , 'created_at' , 'member_count']
 
 class GroupMemberSerializer(serializers.ModelSerializer):
 
