@@ -53,6 +53,7 @@ class GroupView(APIView):
 
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+
 @api_view(['GET'])
 def get_group_by_id(self, request, id):
 
@@ -61,11 +62,15 @@ def get_group_by_id(self, request, id):
             member_count=Count('memberships')
         ).get(id=id)
 
-    except Group.DoesNotExist:
-        return Response(
-            {"error": "Group not found"},
-            status=status.HTTP_404_NOT_FOUND
-        )
+    
+    except Exception as e:
+            import traceback
+            traceback.print_exc()
+    
+            return Response({
+                "error": str(e),
+                "type": type(e).__name__
+            }, status=500)
 
     serializer = GroupSerializer(group)
 
