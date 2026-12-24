@@ -6,6 +6,8 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 from django.db.models import Count
+from rest_framework.decorators import api_view, permission_classes
+
 
 from .serializers import GroupSerializer, GroupMemberSerializer
 from .models import Group, GroupMember
@@ -35,24 +37,8 @@ class GroupView(APIView):
             )
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    def get(self, request, id):
+    def get(self, request):
 
-        if id is not None:
-            try:
-                group = Group.objects.annotate(
-                    member_count=Count('memberships')
-                ).get(id=id)
-
-            except Group.DoesNotExist:
-                return Response(
-                    {"error": "Group not found"},
-                    status=status.HTTP_404_NOT_FOUND
-                )
-
-            serializer = GroupSerializer(group)
-
-            return Response(serializer.data)
-        
         search_query = request.query_params.get('search', '')
 
         groups = Group.objects.annotate(
@@ -66,6 +52,24 @@ class GroupView(APIView):
         serializer = GroupSerializer(groups, many=True)
 
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+@api_view(['GET'])
+def get_group_by_id(self, request, id):
+
+    try:
+        group = Group.objects.annotate(
+            member_count=Count('memberships')
+        ).get(id=id)
+
+    except Group.DoesNotExist:
+        return Response(
+            {"error": "Group not found"},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    serializer = GroupSerializer(group)
+
+    return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class JoinGroupView(APIView):
