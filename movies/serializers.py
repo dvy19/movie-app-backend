@@ -11,10 +11,11 @@ class PostAuthorSerializer(serializers.ModelSerializer):
     name = serializers.CharField(source="details.name", read_only=True)
     profile = serializers.ImageField(source="details.profile", read_only=True)
     city = serializers.CharField(source="details.city", read_only=True)
+    id=serializers.CharField(source="details.id" , read_only=True)
 
     class Meta:
         model = User
-        fields = ["name", "profile", "city"]
+        fields = ["name", "profile", "city" , "id"]
 
 
 class MoviePostSerializer(serializers.ModelSerializer):
