@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import PopularMoviesView, SearchMoviesView , MovieView, NotificationListView , MarkNotificationAsReadView  ,MyPostsView, MovieDetailView, RecentSearchesView, FilteredMoviesView ,LikePostView, MovieReviewView
+from .views import PopularMoviesView, SearchMoviesView , MovieView, NotificationListView , MarkNotificationAsReadView  ,MyPostsView, MovieDetailView, RecentSearchesView, FilteredMoviesView ,LikePostView, MovieReviewView, get_persons_post
 from . import views
 
 urlpatterns = [
@@ -8,6 +8,9 @@ urlpatterns = [
     path('search/', SearchMoviesView.as_view()),
 
     path("movies/<int:movie_id>/", MovieDetailView.as_view()),
+
+    path('get-person-posts/<int:id>/', get_persons_post),
+
 
     # Handles GET (all posts) and POST (create post)
     path('posts/', MovieView.as_view(), name='movie-list-create'),

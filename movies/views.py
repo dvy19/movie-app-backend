@@ -17,6 +17,7 @@ from .tmdb_service import get_movies
 from .redis_client import redis_client
 
 import requests
+from rest_framework.decorators import api_view, permission_classes
 
 from rest_framework import status
 from rest_framework.response import Response
@@ -380,6 +381,18 @@ class NotificationListView(APIView):
         serializer = NotificationSerializer(notifications, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+
+
+@api_view(['GET'])
+def get_persons_post(request,id):
+
+    posts = MoviePost.objects.filter(
+            user__details__id=id
+        )
+
+    serializer = MoviePostSerializer(posts, many=True)
+
+    return Response(serializer.data)
 
 class MarkNotificationAsReadView(APIView):
 

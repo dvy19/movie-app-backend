@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import  LoginView, RegisterView , UserDetailsView, health_check, getMyProfileDetails, SurveyCreateAPIView, SubmitSurveyResponsesView , delete_account, test_email, forgot_password, verify_reset_otp, reset_password, UserAttendedSurveysView
+from .views import  LoginView, RegisterView , UserDetailsView, health_check, getMyProfileDetails, SurveyCreateAPIView, SubmitSurveyResponsesView , delete_account, test_email, forgot_password, verify_reset_otp, reset_password, UserAttendedSurveysView, SurveyAnswerStatsView
 
 urlpatterns = [
 
@@ -23,7 +23,6 @@ urlpatterns = [
 
     path("surveys/submit-survey-response/", SubmitSurveyResponsesView.as_view(), name="survey-response"),
 
-
     path('test-mail/'  ,test_email ),
 
     path("forgot-password/" , forgot_password),
@@ -38,6 +37,12 @@ urlpatterns = [
         name='my-attended-surveys'
     ),
 
+
+    path(
+        'survey/<int:survey_id>/answer-stats/',
+        SurveyAnswerStatsView.as_view(),
+        name='survey-answer-stats'
+    ),
     
 
 

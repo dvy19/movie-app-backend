@@ -6,9 +6,11 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 import traceback
-from .models  import Survey, PasswordResetOTP
+from .models  import Survey, PasswordResetOTP, UserSurveyResponse
 from .serializers import LoginSerializer, RegisterSerializer , UserDetailsSerializer, SurveySerializer , UserSurveyResponseSerializer, VerifyOTPSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
+from django.shortcuts import get_object_or_404
+from django.db.models import Count
 
 from django.contrib.auth.hashers import check_password
 from django.utils import timezone
@@ -554,3 +556,70 @@ def reset_password(request):
         {"message": "Password reset successfully"},
         status=status.HTTP_200_OK
     )
+
+
+
+
+
+
+
+class SurveyAnswerStatsView(APIView):
+
+    def get(self, request, survey_id):
+
+        survey = get_object_or_404(Survey, id=survey_id)
+
+        questions = survey.survey_questions.all()
+
+        result = []
+
+        for question in questions:
+
+            responses = UserSurveyResponse.objects.filter(
+                question=question
+            ).exclude(
+                selected_choice__isnull=True
+            ).exclude(
+                selected_choice=''
+            )
+
+            total_responses = responses.count()
+
+            stats = responses.values(
+                'selected_choice'
+            ).annotate(
+                total=Count('id')
+            )
+
+            choices = []
+
+            for item in stats:
+
+                count = item['total']
+
+                percentage = (
+                    round((count / total_responses) * 100, 2)
+                    if total_responses > 0 else 0
+                )
+
+                choices.append({
+                    "choice": item['selected_choice'],
+                    "count": count,
+                    "percentage": percentage
+                })
+
+            result.append({
+                "question_id": question.id,
+                "question": question.question_text,
+                "total_responses": total_responses,
+                "choices": choices
+            })
+
+        return Response({
+            "survey_id": survey.id,
+            "survey": survey.movie,
+            "questions": result
+        }, status=status.HTTP_200_OK)
+
+
+ 
