@@ -132,6 +132,17 @@ class JoinGroupView(APIView):
             status=status.HTTP_201_CREATED
         )
 
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def get_admin_groups(request):
+
+    groups = Group.objects.filter(owner=request.user)
+
+    serializer = GroupSerializer(groups, many=True)
+
+    return Response(serializer.data, status=200)
+
+
 class MyGroupsView(APIView):
 
     permission_classes = [IsAuthenticated]

@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import GroupView, JoinGroupView, MyGroupsView, get_group_by_id
+from .views import GroupView, JoinGroupView, MyGroupsView, get_group_by_id, get_admin_groups
 from . import views
 
 urlpatterns = [
@@ -10,6 +10,11 @@ urlpatterns = [
 
     path('join-group/', GroupView.as_view()),
     path('my-groups/', MyGroupsView.as_view()),
+
+    path('me-admin-groups/', get_admin_groups),
+
+
+
 
 
 ]
