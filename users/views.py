@@ -6,8 +6,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 import traceback
-from .models  import Survey, PasswordResetOTP, UserSurveyResponse
-from .serializers import LoginSerializer, RegisterSerializer , UserDetailsSerializer, SurveySerializer , UserSurveyResponseSerializer, VerifyOTPSerializer
+from .models  import Survey, PasswordResetOTP, UserSurveyResponse, Follow
+from .serializers import LoginSerializer, RegisterSerializer , UserDetailsSerializer, SurveySerializer , UserSurveyResponseSerializer, VerifyOTPSerializer, UserFollowSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.shortcuts import get_object_or_404
 from django.db.models import Count
@@ -559,8 +559,68 @@ def reset_password(request):
 
 
 
+class UserFollowView(APIView):
+
+    def post(self,request , id):
+
+        user_details=UserDetails.objects.get(id=id)
+
+        to_follow=user_details.user
+
+        if(to_follow==request.user):
+            return Response(
+                    {"error": "You cannot follow yourself"},
+                    status=400
+                )
+
+        follow, create=Follow.object.get_or_create(
+
+            follower=request.user,
+            following=to_follow
+        )
+
+        if not create:
+                return Response(
+                    {"message": "Already following this user"},
+                    status=400
+                )
+
+        return Response(
+                {"message": "User followed successfully"},
+                status=201
+            )
+
+    def get(self, request, id):
+
+        try:
+            user_details = UserDetails.objects.get(id=id)
+
+            serializer = UserFollowSerializer(
+                user_details,
+                context={'request': request}
+            )
+
+            return Response(serializer.data, status=200)
+
+        except UserDetails.DoesNotExist:
+            return Response(
+                {"error": "User not found"},
+                status=404
+            )
 
 
+@api_view(["GET"])
+def get_self_follow_record():
+
+    user_details=UserDetails.objects.get(
+        user=request.user
+    )
+
+    serializer=UserFollowSerializer(
+        user_details,
+        context={'request': request}
+    )
+    return Response(serializer.data, status=200)
 
 
 class SurveyAnswerStatsView(APIView):

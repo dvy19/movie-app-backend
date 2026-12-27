@@ -2,7 +2,7 @@
 from rest_framework import serializers
 from django.contrib.auth import authenticate
 from rest_framework_simplejwt.tokens import RefreshToken
-from .models import CustomUser , UserDetails,  Survey, SurveyQuestion, UserSurveyResponse
+from .models import CustomUser , UserDetails,  Survey, SurveyQuestion, UserSurveyResponse, Follow
 from django.db import transaction
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -185,3 +185,52 @@ class UserSurveyResponseSerializer(serializers.ModelSerializer):
                 })
 
         return attrs
+
+
+
+class UserFollowSerializer(serializers.ModelSerializer):
+
+    followers_count = serializers.SerializerMethodField()
+    following_count = serializers.SerializerMethodField()
+
+    isFollowing = serializers.SerializerMethodField()
+    isFollower = serializers.SerializerMethodField()
+
+    class Meta:
+        model = UserDetails
+        fields = [
+            'id',
+            'city' , 'gender' , 'user' , 'profile' , 'name' , 'mail' , 'country',
+            'followers_count',
+            'following_count',
+            'isFollowing',
+            'isFollower'
+        ]
+
+    def get_followers_count(self, obj):
+        return obj.followers.count()
+
+    def get_following_count(self, obj):
+        return obj.following.count()
+
+    def get_isFollowing(self, obj):
+        request = self.context.get('request')
+
+        if not request or not request.user.is_authenticated:
+            return False
+
+        return Follow.objects.filter(
+            follower=request.user,
+            following=obj
+        ).exists()
+
+    def get_isFollower(self, obj):
+        request = self.context.get('request')
+
+        if not request or not request.user.is_authenticated:
+            return False
+
+        return Follow.objects.filter(
+            follower=obj,
+            following=request.user
+        ).exists()

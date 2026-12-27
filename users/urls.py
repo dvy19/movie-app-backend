@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import  LoginView, RegisterView , UserDetailsView, health_check, getMyProfileDetails, SurveyCreateAPIView, SubmitSurveyResponsesView , delete_account, test_email, forgot_password, verify_reset_otp, reset_password, UserAttendedSurveysView, SurveyAnswerStatsView
+from .views import  LoginView, RegisterView , UserDetailsView, health_check, getMyProfileDetails, SurveyCreateAPIView, SubmitSurveyResponsesView , delete_account, test_email, forgot_password, verify_reset_otp, reset_password, UserAttendedSurveysView, SurveyAnswerStatsView, UserFollowView,  get_self_follow_record
 
 urlpatterns = [
 
@@ -14,6 +14,10 @@ urlpatterns = [
     path('get-user-details/<int:id>/' , UserDetailsView.as_view()),
 
     path('get-self-profile/' , getMyProfileDetails),
+
+    path('follow/<int:id>/' , UserFollowView.as_view()),
+
+    path('get-own-followers/' ,get_self_follow_record),
 
     
     path("health-check/" , health_check),

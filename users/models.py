@@ -205,3 +205,30 @@ class PasswordResetOTP(models.Model):
 
     def __str__(self):
         return f"Password reset OTP - {self.user.email}"
+
+
+class Follow(models.Model):
+
+    # can get => a particular user follows whom ?
+    # user.following.all()
+    follower=models.ForeignKey(
+        'users.CustomUser',
+        on_delete=models.CASCADE,
+        related_name='following'
+    )
+
+    # who follows a particular user 
+    # user.followers.all();
+    following=models.ForeignKey(
+        'users.CustomUser',
+        on_delete=models.CASCADE,
+        related_name="followers"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('follower', 'following')
+
+    def __str__(self):
+        return f"{self.follower} follows {self.following}"
